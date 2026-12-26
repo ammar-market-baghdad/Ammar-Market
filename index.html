@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AMMAR MARKET | أسواق عمار - بغداد البياع</title>
+  <meta name="description" content="أسواق عمار في بغداد - البياع. تصفح أكثر من 13,000 منتج واكتشف أسعارنا بسهولة من أي مكان. لسنا الوحيدين ولكننا الأفضل.">
+  <meta name="theme-color" content="#0284c7">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="AMMAR MARKET | أسواق عمار">
+  <meta property="og:description" content="تصفح آلاف المنتجات واكتشف أسعارنا في أسواق عمار - بغداد، البياع.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/icon-512.png">
+
+  <!-- Favicon & PWA Icons -->
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Arabic Font (Cairo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+
+  <!-- Offline Warning Banner -->
+  <div id="offline-banner" class="offline-banner hidden" role="alert">
+    <span data-i18n="offlineNotice">أنت غير متصل بالإنترنت حالياً — الأسعار المعروضة قد لا تكون محدثة.</span>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand">
+        <img src="./assets/logo.png" alt="AMMAR MARKET Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-en">AMMAR MARKET</span>
+          <span class="brand-ar" data-i18n="storeNameAr">أسواق عمار</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Main Navigation">
+        <a href="./index.html" class="nav-link active" data-i18n="navHome">الرئيسية</a>
+        <a href="./products.html" class="nav-link" data-i18n="navProducts">جميع المنتجات</a>
+        <a href="#categories-section" class="nav-link" data-i18n="navCategories">الأقسام</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <span class="hero-badge" data-i18n="heroBadge">بغداد – البياع • لسنا الوحيدين ولكننا الأفضل</span>
+        <h1 class="hero-title" data-i18n="heroTitle">أهلاً بك في أسواق عمار</h1>
+        <p class="hero-desc" data-i18n="heroDesc">تصفح آلاف المنتجات واكتشف أسعارنا بسهولة من أي مكان.</p>
+
+        <!-- Home Search Box -->
+        <form id="home-search-form" class="search-box hero-search" action="./products.html" method="get">
+          <input
+            type="search"
+            id="home-search-input"
+            name="q"
+            class="search-input"
+            placeholder="ابحث عن منتج أو اسم مادة..."
+            data-i18n-placeholder="searchPlaceholder"
+            autocomplete="off"
+          >
+          <button type="submit" class="btn btn-primary search-submit" data-i18n="searchBtn">بحث</button>
+        </form>
+
+        <div class="hero-cta">
+          <a href="./products.html" class="btn btn-outline" data-i18n="browseProducts">تصفح جميع المنتجات</a>
+        </div>
+
+        <!-- Store Stats & Last Updated -->
+        <div class="hero-meta" id="hero-meta">
+          <span id="meta-products-count">--</span>
+          <span class="meta-dot">•</span>
+          <span id="meta-last-updated">--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories-section" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="categoriesTitle">تصفح حسب الأقسام</h2>
+          <a href="./products.html" class="section-link" data-i18n="viewAll">عرض الكل</a>
+        </div>
+        <div id="home-categories-grid" class="categories-grid">
+          <div class="loading-state" data-i18n="loading">جاري تحميل الأقسام...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured / Sample Products Section -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="featuredTitle">مختارات من منتجاتنا</h2>
+          <a href="./products.html" class="section-link" data-i18n="viewAllProducts">عرض جميع المنتجات</a>
+        </div>
+        <div id="home-products-grid" class="products-grid">
+          <div class="loading-state" data-i18n="loadingProducts">جاري تحميل المنتجات...</div>
+        </div>
+        <div class="section-footer">
+          <a href="./products.html" class="btn btn-primary btn-lg" data-i18n="browseAllBtn">تصفح جميع المنتجات</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <h3>AMMAR MARKET</h3>
+        <p data-i18n="footerAddress">أسواق عمار – بغداد – البياع.</p>
+        <p class="footer-slogan" data-i18n="slogan">لسنا الوحيدين ولكننا الأفضل</p>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="copyright">جميع الحقوق محفوظة © أسواق عمار</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/language.js"></script>
+  <script src="./js/main.js"></script>
+  <script src="./js/notes-help.js"></script>
+</body>
+</html>

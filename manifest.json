@@ -1,0 +1,26 @@
+{
+  "name": "AMMAR MARKET - أسواق عمار",
+  "short_name": "AMMAR MARKET",
+  "description": "أسواق عمار في بغداد – البياع. تصفح أكثر من 13,000 منتج واكتشف أسعارنا بسهولة من أي مكان.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

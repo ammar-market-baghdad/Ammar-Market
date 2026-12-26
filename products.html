@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>جميع المنتجات | AMMAR MARKET - أسواق عمار</title>
+  <meta name="description" content="تصفح وابحث بين أكثر من 13,000 منتج وأسعارها في أسواق عمار - بغداد، البياع.">
+  <meta name="theme-color" content="#0284c7">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="جميع المنتجات | AMMAR MARKET - أسواق عمار">
+  <meta property="og:description" content="تصفح وابحث بين أكثر من 13,000 منتج وأسعارها في أسواق عمار - بغداد، البياع.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./assets/icon-512.png">
+
+  <!-- Favicon & PWA Icons -->
+  <link rel="icon" type="image/png" href="./assets/favicon.png">
+  <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Arabic Font (Cairo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body>
+
+  <!-- Offline Warning Banner -->
+  <div id="offline-banner" class="offline-banner hidden" role="alert">
+    <span data-i18n="offlineNotice">أنت غير متصل بالإنترنت حالياً — الأسعار المعروضة قد لا تكون محدثة.</span>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand">
+        <img src="./assets/logo.png" alt="AMMAR MARKET Logo" class="brand-logo">
+        <div class="brand-text">
+          <span class="brand-en">AMMAR MARKET</span>
+          <span class="brand-ar" data-i18n="storeNameAr">أسواق عمار</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Main Navigation">
+        <a href="./index.html" class="nav-link" data-i18n="navHome">الرئيسية</a>
+        <a href="./products.html" class="nav-link active" data-i18n="navProducts">جميع المنتجات</a>
+        <a href="./index.html#categories-section" class="nav-link" data-i18n="navCategories">الأقسام</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="lang-toggle" class="lang-btn" type="button" aria-label="Switch Language">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="products-page">
+    <div class="container">
+      <!-- Page Header & Last Updated -->
+      <div class="page-top">
+        <div>
+          <h1 class="page-title" data-i18n="allProductsTitle">جميع المنتجات</h1>
+          <p class="last-updated-text" id="page-last-updated"></p>
+        </div>
+      </div>
+
+      <!-- Search & Filter Toolbar -->
+      <section class="toolbar" aria-label="Search and Filters">
+        <div class="search-wrapper">
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="ابحث عن منتج أو اسم مادة أو رقم صنف..."
+            data-i18n-placeholder="searchPlaceholder"
+            autocomplete="off"
+          >
+          <button type="button" id="clear-search-btn" class="clear-btn hidden" aria-label="Clear search">✕</button>
+        </div>
+
+        <div class="filters-row">
+          <div class="filter-group">
+            <label for="category-select" class="sr-only" data-i18n="categoryLabel">التصنيف</label>
+            <select id="category-select" class="filter-select">
+              <option value="all" data-i18n="allCategories">جميع الأقسام</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="sort-select" class="sr-only" data-i18n="sortLabel">الترتيب</label>
+            <select id="sort-select" class="filter-select">
+              <option value="default" data-i18n="sortDefault">الترتيب الافتراضي</option>
+              <option value="price-asc" data-i18n="sortPriceAsc">السعر: من الأقل إلى الأعلى</option>
+              <option value="price-desc" data-i18n="sortPriceDesc">السعر: من الأعلى إلى الأقل</option>
+              <option value="name-asc" data-i18n="sortNameAsc">الاسم: أ - ي</option>
+            </select>
+          </div>
+
+          <button type="button" id="reset-filters-btn" class="btn btn-light hidden" data-i18n="resetFilters">إعادة ضبط</button>
+        </div>
+      </section>
+
+      <!-- Results Info Bar -->
+      <div class="results-bar">
+        <div id="results-count" class="results-count" data-i18n="loadingProducts">جاري تحميل المنتجات...</div>
+        <div id="page-indicator" class="page-indicator"></div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="products-grid" class="products-grid">
+        <div class="loading-state" data-i18n="loadingProducts">جاري تحميل المنتجات...</div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">🔍</div>
+        <h3 data-i18n="noResultsTitle">لا توجد نتائج مطابقة</h3>
+        <p data-i18n="noResultsDesc">جرب البحث بكلمة أخرى أو تصفح جميع الأقسام.</p>
+        <button type="button" id="empty-reset-btn" class="btn btn-primary" data-i18n="showAllProducts">عرض جميع المنتجات</button>
+      </div>
+
+      <!-- Pagination -->
+      <nav id="pagination" class="pagination hidden" aria-label="Pagination">
+        <button type="button" id="prev-page-btn" class="btn btn-outline page-btn" data-i18n="prevPage">السابق</button>
+        <span id="pagination-info" class="pagination-info">1 / 1</span>
+        <button type="button" id="next-page-btn" class="btn btn-outline page-btn" data-i18n="nextPage">التالي</button>
+      </nav>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <h3>AMMAR MARKET</h3>
+        <p data-i18n="footerAddress">أسواق عمار – بغداد – البياع.</p>
+        <p class="footer-slogan" data-i18n="slogan">لسنا الوحيدين ولكننا الأفضل</p>
+      </div>
+      <div class="footer-bottom">
+        <p data-i18n="copyright">جميع الحقوق محفوظة © أسواق عمار</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="./js/language.js"></script>
+  <script src="./js/search.js"></script>
+  <script src="./js/filters.js"></script>
+  <script src="./js/products.js"></script>
+  <script src="./js/notes-help.js"></script>
+</body>
+</html>
