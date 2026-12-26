@@ -2,7 +2,7 @@
    AMMAR MARKET - Service Worker (PWA)
    ========================================= */
 
-const CACHE_NAME = "ammar-market-v2";
+const CACHE_NAME = "ammar-market-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

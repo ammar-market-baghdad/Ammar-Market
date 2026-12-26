@@ -1,5 +1,5 @@
 /* =========================================
-   AMMAR MARKET - Notes List, Pro PDF Export, Custom Confirm & Help Guide
+   AMMAR MARKET - Notes List, Auto Card Button, Native Mobile PDF Share & Help Guide
    ========================================= */
 
 (function () {
@@ -89,6 +89,7 @@
 
   let lastCopiedText = "";
   let uiInjected = false;
+  let cachedLogoImg = null;
 
   function lang() {
     return (window.AppLang && window.AppLang.current === "en") ? "en" : "ar";
@@ -181,6 +182,42 @@
     });
   }
 
+  // حقن زر «+ إضافة للملاحظات» تلقائياً داخل أي بطاقة منتج لا تحتوي عليه
+  function ensureButtonsOnAllCards() {
+    document.querySelectorAll(".product-card").forEach((card) => {
+      if (card.querySelector(".note-card-btn")) return;
+
+      const idEl = card.querySelector(".product-id");
+      const nameEl = card.querySelector(".product-name");
+      const priceEl = card.querySelector(".product-price");
+
+      const name = nameEl ? nameEl.textContent.trim() : "";
+      if (!name) return;
+
+      const id = idEl ? idEl.textContent.replace("#", "").trim() : name;
+      const rawPrice = priceEl ? priceEl.textContent.replace(/[^\d.]/g, "") : "0";
+      const price = Number(rawPrice) || 0;
+      const saved = hasNote(id);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `note-card-btn${saved ? " saved" : ""}`;
+      btn.setAttribute("data-id", id);
+      btn.setAttribute("data-name", name);
+      btn.setAttribute("data-price", String(price));
+      btn.textContent = saved ? t("addedToNotes") : t("addToNotes");
+      card.appendChild(btn);
+    });
+  }
+
+  function startCardObserver() {
+    ensureButtonsOnAllCards();
+    const observer = new MutationObserver(() => {
+      ensureButtonsOnAllCards();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
   function buildCopyText(notes) {
     const isAr = lang() === "ar";
     const nowStr = formatDateTime(new Date().toISOString());
@@ -240,6 +277,12 @@
   function loadJsPdf() {
     return new Promise((resolve, reject) => {
       if (window.jspdf && window.jspdf.jsPDF) return resolve(window.jspdf.jsPDF);
+      const existing = document.querySelector(`script[src="${JSPDF_CDN}"]`);
+      if (existing) {
+        existing.addEventListener("load", () => resolve(window.jspdf.jsPDF));
+        existing.addEventListener("error", () => reject(new Error("Offline")));
+        return;
+      }
       const script = document.createElement("script");
       script.src = JSPDF_CDN;
       script.onload = () => resolve(window.jspdf.jsPDF);
@@ -249,10 +292,14 @@
   }
 
   function loadLogoImage(src) {
+    if (cachedLogoImg) return Promise.resolve(cachedLogoImg);
     return new Promise((resolve) => {
       const img = new Image();
       img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
+      img.onload = () => {
+        cachedLogoImg = img;
+        resolve(img);
+      };
       img.onerror = () => resolve(null);
       img.src = src;
     });
@@ -480,7 +527,26 @@
       });
 
       const dateTag = new Date().toISOString().slice(0, 10);
-      doc.save(`AMMAR-MARKET-Notes-${dateTag}.pdf`);
+      const fileName = `AMMAR-MARKET-Notes-${dateTag}.pdf`;
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+      if (isMobile && navigator.share && navigator.canShare) {
+        const pdfBlob = doc.output("blob");
+        const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
+        if (navigator.canShare({ files: [pdfFile] })) {
+          try {
+            await navigator.share({
+              files: [pdfFile],
+              title: t("pdfTitle")
+            });
+            return;
+          } catch (shareErr) {
+            if (shareErr && shareErr.name === "AbortError") return;
+          }
+        }
+      }
+
+      doc.save(fileName);
     } catch (err) {
       console.error(err);
       alert(lang() === "ar" ? "تعذر تصدير PDF. تأكد من الاتصال بالإنترنت." : "Failed to export PDF. Please check your internet connection.");
@@ -575,6 +641,8 @@
       notesBtn.addEventListener("click", () => {
         renderNotesModal();
         document.getElementById("notes-modal").classList.remove("hidden");
+        loadJsPdf().catch(() => {});
+        loadLogoImage("./assets/logo.png").catch(() => {});
       });
 
       helpBtn.addEventListener("click", () => {
@@ -698,6 +766,7 @@
     });
 
     updateBadge();
+    startCardObserver();
   }
 
   window.AppNotes = {
