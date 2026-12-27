@@ -1,12 +1,12 @@
 /* =========================================
-   AMMAR MARKET - Smart Cart Notes, Budget Calculator, PDF Invoice to WhatsApp & Help Guide
+   AMMAR MARKET - Smart Cart Notes, Direct WhatsApp Order + Official Invoice Verifier & PDF Export
    ========================================= */
 
 (function () {
   const STORAGE_KEY = "ammar_market_notes_v1";
   const BUDGET_KEY = "ammar_market_budget_v1";
   const WHATSAPP_NUMBER = "9647736215090";
-  const WHATSAPP_LOCAL = "07736215090";
+  const SITE_BASE_URL = "https://ammar-market-baghdad.github.io/Ammar-Market/";
   const JSPDF_CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 
   const UI_TEXT = {
@@ -17,13 +17,11 @@
       addedToNotes: "✓ في الملاحظات",
       notesTitle: "سلة ملاحظاتي",
       notesEmpty: "لا توجد منتجات في ملاحظاتك حالياً. اضغط على «+ إضافة للملاحظات» في أي منتج لحفظه هنا.",
-      addedOn: "أُضيف بتاريخ:",
       deleteItem: "حذف",
       clearAll: "مسح الكل",
       copyList: "نسخ القائمة",
       exportPdf: "تصدير PDF",
-      sendWhatsapp: "إرسال الفاتورة واتساب",
-      preparingInvoice: "جاري تجهيز الفاتورة...",
+      sendWhatsapp: "إرسال الطلب واتساب مباشرة",
       exportingPdf: "جاري التصدير...",
       copiedTitle: "تم نسخ القائمة بنجاح",
       copiedBadge: "✓ تم النسخ تلقائياً إلى الحافظة",
@@ -48,11 +46,12 @@
       pdfColQty: "الكمية",
       pdfColPrice: "المجموع",
       pdfCountLabel: "عدد الأصناف:",
-      waShareHint: "اختر WhatsApp ثم أرسل الفاتورة إلى أسواق عمار (07736215090)",
+      verifyTitle: "✓ فاتورة رسمية معتمدة (أسعار النظام)",
+      verifyLoading: "جاري التحقق من الأسعار الرسمية...",
       helpTitle: "دليل استخدام موقع أسواق عمار",
       helpSteps: [
         { title: "1. البحث السريع والصوتي والباركود", desc: "اكتب اسم المنتج أو اضغط على 🎤 للبحث بصوتك، أو 📷 لمسح باركود المنتج بكاميرا الهاتف." },
-        { title: "2. سلة الملاحظات وإرسال الفاتورة", desc: "أضف المنتجات وحدد الكمية (+ / -) ثم اضغط «إرسال الفاتورة واتساب» لتوليد فاتورة PDF رسمية وإرسالها مباشرة للمحل." },
+        { title: "2. سلة الملاحظات والطلب عبر واتساب", desc: "أضف المنتجات وحدد الكمية (+ / -) ثم اضغط «إرسال الطلب واتساب مباشرة» لفتح محادثة أسواق عمار فوراً." },
         { title: "3. حاسبة الميزانية", desc: "أدخل ميزانيتك داخل قائمة «ملاحظاتي» لتتابع المبلغ المتبقي لك أثناء التسوق." },
         { title: "4. الوضع الليلي وإضافة التطبيق للهاتف", desc: "استخدم زر 🌙 للوضع الليلي، وأضف الموقع للشاشة الرئيسية لتصفحه كتطبيق سريع." }
       ]
@@ -64,13 +63,11 @@
       addedToNotes: "✓ Saved in Notes",
       notesTitle: "My Shopping Notes",
       notesEmpty: "Your notes list is empty. Tap «+ Add to Notes» on any product to save it.",
-      addedOn: "Added on:",
       deleteItem: "Delete",
       clearAll: "Clear All",
       copyList: "Copy List",
       exportPdf: "Export PDF",
-      sendWhatsapp: "Send Invoice via WhatsApp",
-      preparingInvoice: "Preparing Invoice...",
+      sendWhatsapp: "Send Order via WhatsApp",
       exportingPdf: "Exporting...",
       copiedTitle: "List Copied Successfully",
       copiedBadge: "✓ Automatically copied to clipboard",
@@ -95,11 +92,12 @@
       pdfColQty: "Qty",
       pdfColPrice: "Subtotal",
       pdfCountLabel: "Total Items:",
-      waShareHint: "Choose WhatsApp and send the invoice to AMMAR MARKET (07736215090)",
+      verifyTitle: "✓ Official Verified Invoice",
+      verifyLoading: "Verifying official prices...",
       helpTitle: "How to Use AMMAR MARKET",
       helpSteps: [
         { title: "1. Fast, Voice & Barcode Search", desc: "Type a product name, tap 🎤 for voice search, or 📷 to scan a product barcode." },
-        { title: "2. Notes Cart & PDF Invoice", desc: "Add items, adjust quantities (+ / -), then tap «Send Invoice via WhatsApp» to share an official PDF invoice." },
+        { title: "2. Notes Cart & Direct WhatsApp Order", desc: "Add items, adjust quantities (+ / -), then tap «Send Order via WhatsApp» to open AMMAR MARKET chat directly." },
         { title: "3. Budget Calculator", desc: "Enter your budget inside «My Notes» to track your remaining amount while shopping." },
         { title: "4. Dark Mode & Home Screen", desc: "Toggle 🌙 for Dark Mode and add the site to your home screen for quick access." }
       ]
@@ -283,28 +281,133 @@
     }
   }
 
-  function buildOrderText(notes) {
+  // ===== بناء رابط الفاتورة الرسمية الموثّقة =====
+  function buildVerifyUrl(notes) {
+    const encoded = notes
+      .map((n) => `${encodeURIComponent(String(n.id).trim())}x${Number(n.qty) || 1}`)
+      .join(",");
+    return `${SITE_BASE_URL}?order=${encoded}`;
+  }
+
+  function buildOrderText(notes, includeVerifyLink) {
     const isAr = lang() === "ar";
     const nowStr = formatDateTime(new Date().toISOString());
+    const orderCode = `AM-${String(Date.now()).slice(-5)}`;
     const total = calculateTotal(notes);
 
     const header = isAr
-      ? `🛒 قائمة مشتريات – أسواق عمار (AMMAR MARKET)\n📅 التاريخ: ${nowStr}\n━━━━━━━━━━━━━━━━━━━━`
-      : `🛒 Shopping List – AMMAR MARKET\n📅 Date: ${nowStr}\n━━━━━━━━━━━━━━━━━━━━`;
+      ? `🛒 طلب جديد #${orderCode} – أسواق عمار\n📅 ${nowStr}\n━━━━━━━━━━━━━━━━━━`
+      : `🛒 New Order #${orderCode} – AMMAR MARKET\n📅 ${nowStr}\n━━━━━━━━━━━━━━━━━━`;
 
     const lines = notes.map((n, i) => {
-      const p = Number(n.price) || 0;
       const q = Number(n.qty) || 1;
-      const sub = p * q;
-      const priceText = p > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
-      return `${i + 1}. ${n.name}\n   📦 الكمية: ${q}  |  💰 ${priceText}`;
+      const sub = (Number(n.price) || 0) * q;
+      const priceText = sub > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
+      return `${i + 1}. ${n.name}\n   الكمية: ${q} | ${priceText}`;
     });
 
     const footer = isAr
-      ? `━━━━━━━━━━━━━━━━━━━━\n🛍️ عدد الأصناف: ${notes.length}\n💵 المجموع الكلي: ${total.toLocaleString("en-US")} ${t("currency")}\n📍 بغداد – البياع`
-      : `━━━━━━━━━━━━━━━━━━━━\n🛍️ Items: ${notes.length}\n💵 Total: ${total.toLocaleString("en-US")} ${t("currency")}\n📍 Baghdad – Al-Bayaa`;
+      ? `━━━━━━━━━━━━━━━━━━\n💵 المجموع: ${total.toLocaleString("en-US")} ${t("currency")}`
+      : `━━━━━━━━━━━━━━━━━━\n💵 Total: ${total.toLocaleString("en-US")} ${t("currency")}`;
 
-    return `${header}\n${lines.join("\n")}\n${footer}`;
+    const verifyPart = includeVerifyLink
+      ? `\n\n🔐 رابط الفاتورة الرسمية (للتحقق من الأسعار):\n${buildVerifyUrl(notes)}`
+      : "";
+
+    return `${header}\n${lines.join("\n")}\n${footer}${verifyPart}`;
+  }
+
+  // ===== فتح واتساب المحل مباشرة بدون قائمة جهات الاتصال =====
+  function sendDirectWhatsAppOrder() {
+    const notes = getNotes();
+    if (!notes.length) return;
+    const msg = buildOrderText(notes, true);
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    window.location.href = waUrl;
+  }
+
+  // ===== التحقق من رابط الفاتورة الرسمية عند فتحه من واتساب =====
+  async function checkIncomingOrderLink() {
+    const params = new URLSearchParams(window.location.search);
+    const orderParam = params.get("order");
+    if (!orderParam) return;
+
+    const pairs = orderParam.split(",").map((part) => {
+      const [id, qty] = part.split("x");
+      return { id: decodeURIComponent(id || "").trim(), qty: Math.max(1, Number(qty) || 1) };
+    }).filter((x) => x.id);
+
+    if (!pairs.length) return;
+
+    let modal = document.getElementById("verify-order-modal");
+    if (!modal) {
+      document.body.insertAdjacentHTML("beforeend", `
+        <div id="verify-order-modal" class="modal-overlay" role="dialog" aria-modal="true">
+          <div class="modal-box">
+            <div class="modal-header">
+              <h3 id="verify-modal-title">${t("verifyTitle")}</h3>
+              <button type="button" class="modal-close-btn" id="close-verify-modal">✕</button>
+            </div>
+            <div id="verify-modal-body" class="modal-body">
+              <p class="modal-empty">${t("verifyLoading")}</p>
+            </div>
+            <div id="verify-total-bar" class="notes-total-bar hidden"></div>
+          </div>
+        </div>
+      `);
+      modal = document.getElementById("verify-order-modal");
+      document.getElementById("close-verify-modal").addEventListener("click", () => {
+        modal.classList.add("hidden");
+        window.history.replaceState({}, "", window.location.pathname);
+      });
+    }
+
+    const bodyEl = document.getElementById("verify-modal-body");
+    const totalEl = document.getElementById("verify-total-bar");
+
+    try {
+      const res = await fetch(`./data/products.json?t=${Date.now()}`, { cache: "no-store" });
+      const data = await res.json();
+      const map = new Map();
+      if (data && Array.isArray(data.items)) {
+        data.items.forEach((it) => {
+          map.set(String(it[0]).trim(), { name: String(it[1] || ""), price: Number(it[2]) || 0 });
+        });
+      }
+
+      let grandTotal = 0;
+      bodyEl.innerHTML = pairs.map((p, idx) => {
+        const official = map.get(p.id);
+        if (!official) {
+          return `
+            <div class="note-row">
+              <div class="note-row-info">
+                <div class="note-row-name">${idx + 1}. صنف غير موجود (#${escapeHtml(p.id)})</div>
+                <div class="note-row-meta">الكمية: ${p.qty}</div>
+              </div>
+            </div>
+          `;
+        }
+        const sub = official.price * p.qty;
+        grandTotal += sub;
+        return `
+          <div class="note-row">
+            <div class="note-row-info">
+              <div class="note-row-name">${idx + 1}. ${escapeHtml(official.name)}</div>
+              <div class="note-row-meta">
+                <span>السعر الرسمي: ${official.price.toLocaleString("en-US")} ${t("currency")} × ${p.qty}</span>
+                <strong class="note-row-price">${sub.toLocaleString("en-US")} ${t("currency")}</strong>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.classList.remove("hidden");
+      totalEl.innerHTML = `<span>المجموع الرسمي الحقيقي:</span><strong>${grandTotal.toLocaleString("en-US")} ${t("currency")}</strong>`;
+    } catch {
+      bodyEl.innerHTML = `<p class="modal-empty">تعذر تحميل الأسعار الرسمية، تأكد من الاتصال بالإنترنت.</p>`;
+    }
   }
 
   async function copyToClipboard(text) {
@@ -403,198 +506,6 @@
     return lines.slice(0, maxLines);
   }
 
-  // ===== توليد ملف فاتورة PDF الرسمية =====
-  async function generateInvoicePdf(notes) {
-    const jsPDF = await loadJsPdf();
-    if (document.fonts && document.fonts.ready) await document.fonts.ready;
-    const logoImg = await loadLogoImage("./assets/logo.png");
-
-    const isAr = lang() === "ar";
-    const W = 1240;
-    const H = 1754;
-    const M = 65;
-    const contentW = W - M * 2;
-    const nowStr = formatDateTime(new Date().toISOString());
-    const orderCode = `AM-${String(Date.now()).slice(-5)}`;
-    const total = calculateTotal(notes);
-
-    const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
-    const rowsPerFirstPage = 16;
-    const rowsPerNextPage = 21;
-
-    const pages = [];
-    let idx = 0;
-    while (idx < notes.length) {
-      const limit = pages.length === 0 ? rowsPerFirstPage : rowsPerNextPage;
-      pages.push({ startIndex: idx, items: notes.slice(idx, idx + limit) });
-      idx += limit;
-    }
-
-    pages.forEach((pageData, pageNum) => {
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, W, H);
-      ctx.direction = isAr ? "rtl" : "ltr";
-
-      ctx.fillStyle = "#0284c7";
-      ctx.fillRect(0, 0, W, 20);
-
-      let y = 58;
-
-      if (pageNum === 0) {
-        ctx.fillStyle = "#f8fafc";
-        drawRoundedRect(ctx, M, y, contentW, 155, 16);
-        ctx.fill();
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        if (logoImg) {
-          const logoX = isAr ? W - M - 125 : M + 20;
-          ctx.save();
-          drawRoundedRect(ctx, logoX, y + 24, 105, 105, 18);
-          ctx.clip();
-          ctx.drawImage(logoImg, logoX, y + 24, 105, 105);
-          ctx.restore();
-        }
-
-        const titleX = isAr ? W - M - 148 : M + 148;
-        ctx.textAlign = isAr ? "right" : "left";
-        ctx.fillStyle = "#0284c7";
-        ctx.font = "800 36px Cairo, Arial, sans-serif";
-        ctx.fillText(t("pdfTitle"), titleX, y + 66);
-
-        ctx.fillStyle = "#475569";
-        ctx.font = "600 21px Cairo, Arial, sans-serif";
-        ctx.fillText(t("pdfSubtitle"), titleX, y + 110);
-
-        const metaX = isAr ? M + 22 : W - M - 22;
-        ctx.textAlign = isAr ? "left" : "right";
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "800 20px Cairo, Arial, sans-serif";
-        ctx.fillText(`${t("pdfOrderNo")} #${orderCode}`, metaX, y + 54);
-        ctx.fillStyle = "#334155";
-        ctx.font = "700 18px Cairo, Arial, sans-serif";
-        ctx.fillText(`${t("pdfDate")} ${nowStr}`, metaX, y + 92);
-        ctx.fillStyle = "#0284c7";
-        ctx.fillText(`${t("pdfCountLabel")} ${notes.length}`, metaX, y + 128);
-
-        y += 185;
-      }
-
-      const headerH = 58;
-      ctx.fillStyle = "#0284c7";
-      drawRoundedRect(ctx, M, y, contentW, headerH, 10);
-      ctx.fill();
-
-      const colNumX = isAr ? W - M - 36 : M + 36;
-      const colNameX = isAr ? W - M - 90 : M + 90;
-      const colQtyX = isAr ? M + 280 : W - M - 280;
-      const colPriceX = isAr ? M + 24 : W - M - 24;
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "700 22px Cairo, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(t("pdfColNum"), colNumX, y + 38);
-      ctx.textAlign = isAr ? "right" : "left";
-      ctx.fillText(t("pdfColName"), colNameX, y + 38);
-      ctx.textAlign = "center";
-      ctx.fillText(t("pdfColQty"), colQtyX, y + 38);
-      ctx.textAlign = isAr ? "left" : "right";
-      ctx.fillText(t("pdfColPrice"), colPriceX, y + 38);
-
-      y += headerH + 6;
-
-      const rowH = 68;
-      pageData.items.forEach((item, i) => {
-        const globalNum = pageData.startIndex + i + 1;
-        ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#f8fafc";
-        ctx.fillRect(M, y, contentW, rowH);
-
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(M, y, contentW, rowH);
-
-        ctx.fillStyle = "#64748b";
-        ctx.font = "700 21px Cairo, Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(String(globalNum), colNumX, y + 42);
-
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "700 21px Cairo, Arial, sans-serif";
-        ctx.textAlign = isAr ? "right" : "left";
-        const nameLines = wrapLines(ctx, item.name, 540, 2);
-        if (nameLines.length === 1) {
-          ctx.fillText(nameLines[0], colNameX, y + 42);
-        } else {
-          ctx.fillText(nameLines[0], colNameX, y + 29);
-          ctx.fillText(nameLines[1], colNameX, y + 55);
-        }
-
-        ctx.fillStyle = "#334155";
-        ctx.font = "700 21px Cairo, Arial, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`×${item.qty}`, colQtyX, y + 42);
-
-        const sub = (Number(item.price) || 0) * (Number(item.qty) || 1);
-        const priceText = sub > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
-        ctx.fillStyle = "#0284c7";
-        ctx.font = "800 22px Cairo, Arial, sans-serif";
-        ctx.textAlign = isAr ? "left" : "right";
-        ctx.fillText(priceText, colPriceX, y + 42);
-
-        y += rowH;
-      });
-
-      if (pageNum === pages.length - 1) {
-        y += 28;
-        ctx.fillStyle = "#e0f2fe";
-        drawRoundedRect(ctx, M, y, contentW, 84, 14);
-        ctx.fill();
-        ctx.strokeStyle = "#38bdf8";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        ctx.fillStyle = "#0369a1";
-        ctx.font = "800 28px Cairo, Arial, sans-serif";
-        ctx.textAlign = isAr ? "right" : "left";
-        ctx.fillText(t("totalLabel"), isAr ? W - M - 28 : M + 28, y + 53);
-
-        ctx.fillStyle = "#0284c7";
-        ctx.font = "800 32px Cairo, Arial, sans-serif";
-        ctx.textAlign = isAr ? "left" : "right";
-        ctx.fillText(`${total.toLocaleString("en-US")} ${t("currency")}`, isAr ? M + 28 : W - M - 28, y + 53);
-      }
-
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillRect(M, H - 88, contentW, 2);
-      ctx.fillStyle = "#64748b";
-      ctx.font = "600 18px Cairo, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(
-        `AMMAR MARKET • أسواق عمار – بغداد – البياع • فاتورة رسمية (${pageNum + 1} / ${pages.length})`,
-        W / 2,
-        H - 46
-      );
-
-      const imgData = canvas.toDataURL("image/jpeg", 0.96);
-      if (pageNum > 0) doc.addPage();
-      doc.addImage(imgData, "JPEG", 0, 0, 210, 297);
-    });
-
-    const dateTag = new Date().toISOString().slice(0, 10);
-    return {
-      doc,
-      orderCode,
-      fileName: `AMMAR-MARKET-Order-${orderCode}-${dateTag}.pdf`
-    };
-  }
-
-  // ===== زر تصدير PDF العادي =====
   async function exportNotesToPdf() {
     const notes = getNotes();
     if (!notes.length) return;
@@ -605,7 +516,189 @@
     pdfBtn.textContent = t("exportingPdf");
 
     try {
-      const { doc, fileName } = await generateInvoicePdf(notes);
+      const jsPDF = await loadJsPdf();
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const logoImg = await loadLogoImage("./assets/logo.png");
+
+      const isAr = lang() === "ar";
+      const W = 1240;
+      const H = 1754;
+      const M = 65;
+      const contentW = W - M * 2;
+      const nowStr = formatDateTime(new Date().toISOString());
+      const orderCode = `AM-${String(Date.now()).slice(-5)}`;
+      const total = calculateTotal(notes);
+
+      const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+      const rowsPerFirstPage = 16;
+      const rowsPerNextPage = 21;
+
+      const pages = [];
+      let idx = 0;
+      while (idx < notes.length) {
+        const limit = pages.length === 0 ? rowsPerFirstPage : rowsPerNextPage;
+        pages.push({ startIndex: idx, items: notes.slice(idx, idx + limit) });
+        idx += limit;
+      }
+
+      pages.forEach((pageData, pageNum) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, W, H);
+        ctx.direction = isAr ? "rtl" : "ltr";
+
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(0, 0, W, 20);
+
+        let y = 58;
+
+        if (pageNum === 0) {
+          ctx.fillStyle = "#f8fafc";
+          drawRoundedRect(ctx, M, y, contentW, 155, 16);
+          ctx.fill();
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          if (logoImg) {
+            const logoX = isAr ? W - M - 125 : M + 20;
+            ctx.save();
+            drawRoundedRect(ctx, logoX, y + 24, 105, 105, 18);
+            ctx.clip();
+            ctx.drawImage(logoImg, logoX, y + 24, 105, 105);
+            ctx.restore();
+          }
+
+          const titleX = isAr ? W - M - 148 : M + 148;
+          ctx.textAlign = isAr ? "right" : "left";
+          ctx.fillStyle = "#0284c7";
+          ctx.font = "800 36px Cairo, Arial, sans-serif";
+          ctx.fillText(t("pdfTitle"), titleX, y + 66);
+
+          ctx.fillStyle = "#475569";
+          ctx.font = "600 21px Cairo, Arial, sans-serif";
+          ctx.fillText(t("pdfSubtitle"), titleX, y + 110);
+
+          const metaX = isAr ? M + 22 : W - M - 22;
+          ctx.textAlign = isAr ? "left" : "right";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 20px Cairo, Arial, sans-serif";
+          ctx.fillText(`${t("pdfOrderNo")} #${orderCode}`, metaX, y + 54);
+          ctx.fillStyle = "#334155";
+          ctx.font = "700 18px Cairo, Arial, sans-serif";
+          ctx.fillText(`${t("pdfDate")} ${nowStr}`, metaX, y + 92);
+          ctx.fillStyle = "#0284c7";
+          ctx.fillText(`${t("pdfCountLabel")} ${notes.length}`, metaX, y + 128);
+
+          y += 185;
+        }
+
+        const headerH = 58;
+        ctx.fillStyle = "#0284c7";
+        drawRoundedRect(ctx, M, y, contentW, headerH, 10);
+        ctx.fill();
+
+        const colNumX = isAr ? W - M - 36 : M + 36;
+        const colNameX = isAr ? W - M - 90 : M + 90;
+        const colQtyX = isAr ? M + 280 : W - M - 280;
+        const colPriceX = isAr ? M + 24 : W - M - 24;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 22px Cairo, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(t("pdfColNum"), colNumX, y + 38);
+        ctx.textAlign = isAr ? "right" : "left";
+        ctx.fillText(t("pdfColName"), colNameX, y + 38);
+        ctx.textAlign = "center";
+        ctx.fillText(t("pdfColQty"), colQtyX, y + 38);
+        ctx.textAlign = isAr ? "left" : "right";
+        ctx.fillText(t("pdfColPrice"), colPriceX, y + 38);
+
+        y += headerH + 6;
+
+        const rowH = 68;
+        pageData.items.forEach((item, i) => {
+          const globalNum = pageData.startIndex + i + 1;
+          ctx.fillStyle = i % 2 === 0 ? "#ffffff" : "#f8fafc";
+          ctx.fillRect(M, y, contentW, rowH);
+
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(M, y, contentW, rowH);
+
+          ctx.fillStyle = "#64748b";
+          ctx.font = "700 21px Cairo, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(String(globalNum), colNumX, y + 42);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "700 21px Cairo, Arial, sans-serif";
+          ctx.textAlign = isAr ? "right" : "left";
+          const nameLines = wrapLines(ctx, item.name, 540, 2);
+          if (nameLines.length === 1) {
+            ctx.fillText(nameLines[0], colNameX, y + 42);
+          } else {
+            ctx.fillText(nameLines[0], colNameX, y + 29);
+            ctx.fillText(nameLines[1], colNameX, y + 55);
+          }
+
+          ctx.fillStyle = "#334155";
+          ctx.font = "700 21px Cairo, Arial, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`×${item.qty}`, colQtyX, y + 42);
+
+          const sub = (Number(item.price) || 0) * (Number(item.qty) || 1);
+          const priceText = sub > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
+          ctx.fillStyle = "#0284c7";
+          ctx.font = "800 22px Cairo, Arial, sans-serif";
+          ctx.textAlign = isAr ? "left" : "right";
+          ctx.fillText(priceText, colPriceX, y + 42);
+
+          y += rowH;
+        });
+
+        if (pageNum === pages.length - 1) {
+          y += 28;
+          ctx.fillStyle = "#e0f2fe";
+          drawRoundedRect(ctx, M, y, contentW, 84, 14);
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#0369a1";
+          ctx.font = "800 28px Cairo, Arial, sans-serif";
+          ctx.textAlign = isAr ? "right" : "left";
+          ctx.fillText(t("totalLabel"), isAr ? W - M - 28 : M + 28, y + 53);
+
+          ctx.fillStyle = "#0284c7";
+          ctx.font = "800 32px Cairo, Arial, sans-serif";
+          ctx.textAlign = isAr ? "left" : "right";
+          ctx.fillText(`${total.toLocaleString("en-US")} ${t("currency")}`, isAr ? M + 28 : W - M - 28, y + 53);
+        }
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(M, H - 88, contentW, 2);
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 18px Cairo, Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `AMMAR MARKET • أسواق عمار – بغداد – البياع • فاتورة رسمية (${pageNum + 1} / ${pages.length})`,
+          W / 2,
+          H - 46
+        );
+
+        const imgData = canvas.toDataURL("image/jpeg", 0.96);
+        if (pageNum > 0) doc.addPage();
+        doc.addImage(imgData, "JPEG", 0, 0, 210, 297);
+      });
+
+      const dateTag = new Date().toISOString().slice(0, 10);
+      const fileName = `AMMAR-MARKET-Order-${orderCode}-${dateTag}.pdf`;
       const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 
       if (isMobile && navigator.share && navigator.canShare) {
@@ -628,52 +721,6 @@
     } finally {
       pdfBtn.disabled = false;
       pdfBtn.textContent = originalText;
-    }
-  }
-
-  // ===== زر إرسال الفاتورة (PDF) مباشرة إلى واتساب =====
-  async function sendInvoiceToWhatsApp() {
-    const notes = getNotes();
-    if (!notes.length) return;
-
-    const waBtn = document.getElementById("notes-wa-btn");
-    const originalText = waBtn.textContent;
-    waBtn.disabled = true;
-    waBtn.textContent = t("preparingInvoice");
-
-    try {
-      const { doc, orderCode, fileName } = await generateInvoicePdf(notes);
-      const pdfBlob = doc.output("blob");
-      const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
-
-      // نسخ رقم واتساب المحل تلقائياً لتسهيل اختياره داخل واتساب
-      copyToClipboard(WHATSAPP_LOCAL).catch(() => {});
-
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-
-      if (isMobile && navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-        try {
-          await navigator.share({
-            files: [pdfFile],
-            title: `${t("pdfTitle")} #${orderCode}`,
-            text: `فاتورة طلب #${orderCode} – أسواق عمار (${WHATSAPP_LOCAL})`
-          });
-          return;
-        } catch (shareErr) {
-          if (shareErr && shareErr.name === "AbortError") return;
-        }
-      }
-
-      // في حال الحاسوب أو متصفح لا يدعم مشاركة الملفات: نزّل الفاتورة وافتح واتساب المحل مباشرة
-      doc.save(fileName);
-      const fallbackMsg = `مرحباً أسواق عمار، أرفق لكم فاتورة طلبي رقم #${orderCode} بصيغة PDF 👇`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(fallbackMsg)}`, "_blank", "noopener,noreferrer");
-    } catch (err) {
-      console.error(err);
-      alert(lang() === "ar" ? "تعذر تجهيز الفاتورة. تأكد من الاتصال بالإنترنت." : "Failed to prepare invoice.");
-    } finally {
-      waBtn.disabled = false;
-      waBtn.textContent = originalText;
     }
   }
 
@@ -728,7 +775,7 @@
     totalEl.innerHTML = `<span>${t("totalLabel")}</span><strong>${total.toLocaleString("en-US")} ${t("currency")}</strong>`;
 
     actionsEl.classList.remove("hidden");
-    document.getElementById("notes-wa-btn").textContent = `📄 ${t("sendWhatsapp")}`;
+    document.getElementById("notes-wa-btn").textContent = `💬 ${t("sendWhatsapp")}`;
     document.getElementById("notes-copy-btn").textContent = t("copyList");
     document.getElementById("notes-pdf-btn").textContent = t("exportPdf");
     document.getElementById("notes-clear-btn").textContent = t("clearAll");
@@ -883,12 +930,12 @@
       updateBudgetUI(calculateTotal(getNotes()));
     });
 
-    document.getElementById("notes-wa-btn").addEventListener("click", sendInvoiceToWhatsApp);
+    document.getElementById("notes-wa-btn").addEventListener("click", sendDirectWhatsAppOrder);
 
     document.getElementById("notes-copy-btn").addEventListener("click", async () => {
       const notes = getNotes();
       if (!notes.length) return;
-      const text = buildOrderText(notes);
+      const text = buildOrderText(notes, false);
       await copyToClipboard(text);
       openCopiedPreviewModal(text);
     });
@@ -920,6 +967,7 @@
 
     updateBadge();
     startCardObserver();
+    checkIncomingOrderLink();
   }
 
   window.AppNotes = {
