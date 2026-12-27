@@ -1,9 +1,11 @@
 /* =========================================
-   AMMAR MARKET - Notes List, Auto Card Button, Native Mobile PDF Share & Help Guide
+   AMMAR MARKET - Smart Cart Notes, Budget Calculator, WhatsApp Order & PDF Export
    ========================================= */
 
 (function () {
   const STORAGE_KEY = "ammar_market_notes_v1";
+  const BUDGET_KEY = "ammar_market_budget_v1";
+  const WHATSAPP_NUMBER = "9647736215090";
   const JSPDF_CDN = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
 
   const UI_TEXT = {
@@ -12,22 +14,27 @@
       helpBtn: "المساعدة",
       addToNotes: "+ إضافة للملاحظات",
       addedToNotes: "✓ في الملاحظات",
-      notesTitle: "قائمة ملاحظاتي",
+      notesTitle: "سلة ملاحظاتي",
       notesEmpty: "لا توجد منتجات في ملاحظاتك حالياً. اضغط على «+ إضافة للملاحظات» في أي منتج لحفظه هنا.",
       addedOn: "أُضيف بتاريخ:",
       deleteItem: "حذف",
       clearAll: "مسح الكل",
       copyList: "نسخ القائمة",
       exportPdf: "تصدير PDF",
+      sendWhatsapp: "إرسال الطلب واتساب",
       exportingPdf: "جاري التصدير...",
       copiedTitle: "تم نسخ القائمة بنجاح",
       copiedBadge: "✓ تم النسخ تلقائياً إلى الحافظة",
       copyAgain: "نسخ مرة أخرى",
       totalLabel: "المجموع التقريبي:",
+      budgetLabel: "حاسبة الميزانية (اختياري):",
+      budgetPlaceholder: "أدخل ميزانيتك (مثلاً 25000)",
+      budgetRemaining: "المتبقي من الميزانية:",
+      budgetExceeded: "تجاوزت الميزانية بمقدار:",
       currency: "د.ع",
       close: "إغلاق",
       confirmClearTitle: "تأكيد مسح الملاحظات",
-      confirmClearDesc: "هل أنت متأكد أنك تريد حذف جميع المنتجات من قائمة ملاحظاتك؟ لا يمكن التراجع عن هذه الخطوة.",
+      confirmClearDesc: "هل أنت متأكد أنك تريد حذف جميع المنتجات من قائمة ملاحظاتك؟",
       confirmYes: "نعم، مسح الكل",
       confirmCancel: "إلغاء",
       pdfTitle: "قائمة مشتريات – أسواق عمار",
@@ -35,15 +42,15 @@
       pdfDate: "تاريخ التصدير:",
       pdfColNum: "#",
       pdfColName: "اسم المنتج",
-      pdfColDate: "تاريخ الإضافة",
+      pdfColDate: "الكمية",
       pdfColPrice: "السعر",
       pdfCountLabel: "عدد المنتجات:",
       helpTitle: "دليل استخدام موقع أسواق عمار",
       helpSteps: [
-        { title: "1. البحث السريع", desc: "اكتب اسم أي منتج أو جزء منه (مثل: حليب، زيت، شاي) في مربع البحث لتظهر لك النتائج والأسعار فوراً." },
-        { title: "2. الأقسام والترتيب", desc: "اختر القسم المطلوب من قائمة الأقسام، ويمكنك ترتيب المنتجات من الأقل سعراً إلى الأعلى أو العكس." },
-        { title: "3. قائمة الملاحظات وتصدير PDF", desc: "اضغط على «+ إضافة للملاحظات» أسفل أي منتج لحفظه مع تاريخ الإضافة، ويمكنك نسخ القائمة أو تصديرها كملف PDF مرتب." },
-        { title: "4. إضافة الموقع لشاشة هاتفك", desc: "في iPhone اضغط على زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». وفي Android اضغط على القائمة (⋮) ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»." }
+        { title: "1. البحث السريع والصوتي والباركود", desc: "اكتب اسم المنتج أو اضغط على 🎤 للبحث بصوتك، أو 📷 لمسح باركود المنتج بكاميرا الهاتف." },
+        { title: "2. سلة الملاحظات والطلب عبر واتساب", desc: "أضف المنتجات وحدد الكمية (+ / -) ثم أرسل طلبك مباشرة إلى واتساب أسواق عمار أو صدّره كملف PDF." },
+        { title: "3. حاسبة الميزانية", desc: "أدخل ميزانيتك داخل قائمة «ملاحظاتي» لتتابع المبلغ المتبقي لك أثناء التسوق." },
+        { title: "4. الوضع الليلي وإضافة التطبيق للهاتف", desc: "استخدم زر 🌙 للوضع الليلي، وأضف الموقع للشاشة الرئيسية لتصفحه كتطبيق سريع." }
       ]
     },
     en: {
@@ -51,22 +58,27 @@
       helpBtn: "Help",
       addToNotes: "+ Add to Notes",
       addedToNotes: "✓ Saved in Notes",
-      notesTitle: "My Saved Notes",
-      notesEmpty: "Your notes list is empty. Tap «+ Add to Notes» on any product to save it for later.",
+      notesTitle: "My Shopping Notes",
+      notesEmpty: "Your notes list is empty. Tap «+ Add to Notes» on any product to save it.",
       addedOn: "Added on:",
       deleteItem: "Delete",
       clearAll: "Clear All",
       copyList: "Copy List",
       exportPdf: "Export PDF",
+      sendWhatsapp: "Order via WhatsApp",
       exportingPdf: "Exporting...",
       copiedTitle: "List Copied Successfully",
       copiedBadge: "✓ Automatically copied to clipboard",
       copyAgain: "Copy Again",
       totalLabel: "Estimated Total:",
+      budgetLabel: "Budget Calculator (Optional):",
+      budgetPlaceholder: "Enter budget (e.g. 25000)",
+      budgetRemaining: "Remaining Budget:",
+      budgetExceeded: "Over Budget by:",
       currency: "IQD",
       close: "Close",
       confirmClearTitle: "Confirm Clear All",
-      confirmClearDesc: "Are you sure you want to delete all items from your notes list? This action cannot be undone.",
+      confirmClearDesc: "Are you sure you want to delete all items from your notes list?",
       confirmYes: "Yes, Clear All",
       confirmCancel: "Cancel",
       pdfTitle: "Shopping Notes – AMMAR MARKET",
@@ -74,15 +86,15 @@
       pdfDate: "Export Date:",
       pdfColNum: "#",
       pdfColName: "Product Name",
-      pdfColDate: "Date Added",
-      pdfColPrice: "Price",
+      pdfColDate: "Qty",
+      pdfColPrice: "Subtotal",
       pdfCountLabel: "Total Items:",
       helpTitle: "How to Use AMMAR MARKET",
       helpSteps: [
-        { title: "1. Fast Search", desc: "Type any product name or keyword in the search bar to see matching items and prices instantly." },
-        { title: "2. Categories & Sorting", desc: "Filter products by category and sort them by price (low to high / high to low) or by name." },
-        { title: "3. Saved Notes & PDF Export", desc: "Tap «+ Add to Notes» on any product to save it with the date. You can copy the formatted list or export it as a neat PDF." },
-        { title: "4. Add to Home Screen", desc: "On iPhone, tap Share then «Add to Home Screen». On Android, tap the menu (⋮) then «Install App» or «Add to Home Screen»." }
+        { title: "1. Fast, Voice & Barcode Search", desc: "Type a product name, tap 🎤 for voice search, or 📷 to scan a product barcode." },
+        { title: "2. Notes Cart & WhatsApp Order", desc: "Add items, adjust quantities (+ / -), then send your order directly via WhatsApp or export as PDF." },
+        { title: "3. Budget Calculator", desc: "Enter your budget inside «My Notes» to track your remaining amount while shopping." },
+        { title: "4. Dark Mode & Home Screen", desc: "Toggle 🌙 for Dark Mode and add the site to your home screen for quick access." }
       ]
     }
   };
@@ -124,7 +136,11 @@
 
   function getNotes() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      return list.map((item) => ({
+        ...item,
+        qty: Math.max(1, Number(item.qty) || 1)
+      }));
     } catch {
       return [];
     }
@@ -150,6 +166,7 @@
         id: String(item.id),
         name: item.name,
         price: Number(item.price) || 0,
+        qty: 1,
         date: new Date().toISOString()
       });
     }
@@ -160,6 +177,15 @@
     }
   }
 
+  function changeQty(id, delta) {
+    const notes = getNotes();
+    const item = notes.find((n) => String(n.id) === String(id));
+    if (!item) return;
+    item.qty = Math.max(1, (Number(item.qty) || 1) + delta);
+    saveNotes(notes);
+    renderNotesModal();
+  }
+
   function removeNote(id) {
     saveNotes(getNotes().filter((n) => String(n.id) !== String(id)));
     renderNotesModal();
@@ -168,9 +194,10 @@
   function updateBadge() {
     const badge = document.getElementById("notes-count-badge");
     if (!badge) return;
-    const count = getNotes().length;
-    badge.textContent = count;
-    badge.classList.toggle("hidden", count === 0);
+    const notes = getNotes();
+    const totalCount = notes.reduce((sum, n) => sum + (Number(n.qty) || 1), 0);
+    badge.textContent = totalCount;
+    badge.classList.toggle("hidden", totalCount === 0);
   }
 
   function syncCardButtons() {
@@ -182,7 +209,6 @@
     });
   }
 
-  // حقن زر «+ إضافة للملاحظات» تلقائياً داخل أي بطاقة منتج لا تحتوي عليه
   function ensureButtonsOnAllCards() {
     document.querySelectorAll(".product-card").forEach((card) => {
       if (card.querySelector(".note-card-btn")) return;
@@ -212,33 +238,74 @@
 
   function startCardObserver() {
     ensureButtonsOnAllCards();
-    const observer = new MutationObserver(() => {
-      ensureButtonsOnAllCards();
-    });
+    const observer = new MutationObserver(() => ensureButtonsOnAllCards());
     observer.observe(document.body, { childList: true, subtree: true });
   }
 
-  function buildCopyText(notes) {
+  function calculateTotal(notes) {
+    return notes.reduce((sum, n) => sum + (Number(n.price) || 0) * (Number(n.qty) || 1), 0);
+  }
+
+  function updateBudgetUI(total) {
+    const input = document.getElementById("notes-budget-input");
+    const statusEl = document.getElementById("notes-budget-status");
+    const barFill = document.getElementById("notes-budget-fill");
+    const barWrap = document.getElementById("notes-budget-bar-wrap");
+    if (!input || !statusEl || !barFill || !barWrap) return;
+
+    const budget = Number(input.value) || 0;
+    if (budget <= 0) {
+      statusEl.textContent = "";
+      barWrap.classList.add("hidden");
+      return;
+    }
+
+    barWrap.classList.remove("hidden");
+    const pct = Math.min(100, Math.round((total / budget) * 100));
+    barFill.style.width = `${pct}%`;
+
+    const diff = budget - total;
+    if (diff >= 0) {
+      barFill.classList.remove("over");
+      statusEl.className = "budget-status ok";
+      statusEl.textContent = `${t("budgetRemaining")} ${diff.toLocaleString("en-US")} ${t("currency")} (${pct}%)`;
+    } else {
+      barFill.classList.add("over");
+      statusEl.className = "budget-status over";
+      statusEl.textContent = `${t("budgetExceeded")} ${Math.abs(diff).toLocaleString("en-US")} ${t("currency")}`;
+    }
+  }
+
+  function buildOrderText(notes) {
     const isAr = lang() === "ar";
     const nowStr = formatDateTime(new Date().toISOString());
-    let total = 0;
+    const total = calculateTotal(notes);
 
     const header = isAr
-      ? `🛒 قائمة مشتريات – أسواق عمار (AMMAR MARKET)\n📅 التاريخ: ${nowStr}\n━━━━━━━━━━━━━━━━━━━━`
-      : `🛒 Shopping List – AMMAR MARKET\n📅 Date: ${nowStr}\n━━━━━━━━━━━━━━━━━━━━`;
+      ? `🛒 طلب جديد – أسواق عمار (AMMAR MARKET)\n📅 التاريخ: ${nowStr}\n━━━━━━━━━━━━━━━━━━━━`
+      : `🛒 New Order – AMMAR MARKET\n📅 Date: ${nowStr}\n━━━━━━━━━━━━━━━━━━━━`;
 
     const lines = notes.map((n, i) => {
       const p = Number(n.price) || 0;
-      total += p;
-      const priceText = p > 0 ? `${p.toLocaleString("en-US")} ${t("currency")}` : "-";
-      return `${i + 1}. ${n.name}\n   💰 ${priceText}`;
+      const q = Number(n.qty) || 1;
+      const sub = p * q;
+      const priceText = p > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
+      return `${i + 1}. ${n.name}\n   📦 الكمية: ${q}  |  💰 ${priceText}`;
     });
 
     const footer = isAr
-      ? `━━━━━━━━━━━━━━━━━━━━\n📦 عدد المنتجات: ${notes.length}\n💵 المجموع التقريبي: ${total.toLocaleString("en-US")} ${t("currency")}\n📍 بغداد – البياع`
-      : `━━━━━━━━━━━━━━━━━━━━\n📦 Items: ${notes.length}\n💵 Estimated Total: ${total.toLocaleString("en-US")} ${t("currency")}\n📍 Baghdad – Al-Bayaa`;
+      ? `━━━━━━━━━━━━━━━━━━━━\n🛍️ عدد الأصناف: ${notes.length}\n💵 المجموع الكلي: ${total.toLocaleString("en-US")} ${t("currency")}\n📍 بغداد – البياع`
+      : `━━━━━━━━━━━━━━━━━━━━\n🛍️ Items: ${notes.length}\n💵 Total: ${total.toLocaleString("en-US")} ${t("currency")}\n📍 Baghdad – Al-Bayaa`;
 
     return `${header}\n${lines.join("\n")}\n${footer}`;
+  }
+
+  function sendOrderToWhatsApp() {
+    const notes = getNotes();
+    if (!notes.length) return;
+    const text = buildOrderText(notes);
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank", "noopener,noreferrer");
   }
 
   async function copyToClipboard(text) {
@@ -348,9 +415,7 @@
 
     try {
       const jsPDF = await loadJsPdf();
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
       const logoImg = await loadLogoImage("./assets/logo.png");
 
       const isAr = lang() === "ar";
@@ -359,7 +424,7 @@
       const M = 65;
       const contentW = W - M * 2;
       const nowStr = formatDateTime(new Date().toISOString());
-      const total = notes.reduce((sum, n) => sum + (Number(n.price) || 0), 0);
+      const total = calculateTotal(notes);
 
       const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
       const rowsPerFirstPage = 16;
@@ -433,7 +498,7 @@
 
         const colNumX = isAr ? W - M - 36 : M + 36;
         const colNameX = isAr ? W - M - 90 : M + 90;
-        const colDateX = isAr ? M + 300 : W - M - 300;
+        const colQtyX = isAr ? M + 280 : W - M - 280;
         const colPriceX = isAr ? M + 24 : W - M - 24;
 
         ctx.fillStyle = "#ffffff";
@@ -443,7 +508,7 @@
         ctx.textAlign = isAr ? "right" : "left";
         ctx.fillText(t("pdfColName"), colNameX, y + 38);
         ctx.textAlign = "center";
-        ctx.fillText(t("pdfColDate"), colDateX, y + 38);
+        ctx.fillText(t("pdfColDate"), colQtyX, y + 38);
         ctx.textAlign = isAr ? "left" : "right";
         ctx.fillText(t("pdfColPrice"), colPriceX, y + 38);
 
@@ -467,7 +532,7 @@
           ctx.fillStyle = "#0f172a";
           ctx.font = "700 21px Cairo, Arial, sans-serif";
           ctx.textAlign = isAr ? "right" : "left";
-          const nameLines = wrapLines(ctx, item.name, 510, 2);
+          const nameLines = wrapLines(ctx, item.name, 540, 2);
           if (nameLines.length === 1) {
             ctx.fillText(nameLines[0], colNameX, y + 42);
           } else {
@@ -475,13 +540,13 @@
             ctx.fillText(nameLines[1], colNameX, y + 55);
           }
 
-          ctx.fillStyle = "#64748b";
-          ctx.font = "600 17px Cairo, Arial, sans-serif";
+          ctx.fillStyle = "#334155";
+          ctx.font = "700 21px Cairo, Arial, sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText(formatDateTime(item.date), colDateX, y + 42);
+          ctx.fillText(`×${item.qty}`, colQtyX, y + 42);
 
-          const p = Number(item.price) || 0;
-          const priceText = p > 0 ? `${p.toLocaleString("en-US")} ${t("currency")}` : "-";
+          const sub = (Number(item.price) || 0) * (Number(item.qty) || 1);
+          const priceText = sub > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
           ctx.fillStyle = "#0284c7";
           ctx.font = "800 22px Cairo, Arial, sans-serif";
           ctx.textAlign = isAr ? "left" : "right";
@@ -535,10 +600,7 @@
         const pdfFile = new File([pdfBlob], fileName, { type: "application/pdf" });
         if (navigator.canShare({ files: [pdfFile] })) {
           try {
-            await navigator.share({
-              files: [pdfFile],
-              title: t("pdfTitle")
-            });
+            await navigator.share({ files: [pdfFile], title: t("pdfTitle") });
             return;
           } catch (shareErr) {
             if (shareErr && shareErr.name === "AbortError") return;
@@ -549,7 +611,7 @@
       doc.save(fileName);
     } catch (err) {
       console.error(err);
-      alert(lang() === "ar" ? "تعذر تصدير PDF. تأكد من الاتصال بالإنترنت." : "Failed to export PDF. Please check your internet connection.");
+      alert(lang() === "ar" ? "تعذر تصدير PDF. تأكد من الاتصال بالإنترنت." : "Failed to export PDF.");
     } finally {
       pdfBtn.disabled = false;
       pdfBtn.textContent = originalText;
@@ -558,6 +620,7 @@
 
   function renderNotesModal() {
     const listEl = document.getElementById("notes-list-container");
+    const budgetBox = document.getElementById("notes-budget-box");
     const totalEl = document.getElementById("notes-total-bar");
     const actionsEl = document.getElementById("notes-modal-actions");
     const titleEl = document.getElementById("notes-modal-title");
@@ -568,17 +631,16 @@
 
     if (notes.length === 0) {
       listEl.innerHTML = `<p class="modal-empty">${t("notesEmpty")}</p>`;
+      budgetBox.classList.add("hidden");
       totalEl.classList.add("hidden");
       actionsEl.classList.add("hidden");
       return;
     }
 
-    let total = 0;
+    const total = calculateTotal(notes);
     listEl.innerHTML = notes.map((item) => {
-      total += Number(item.price) || 0;
-      const priceText = item.price > 0
-        ? `${Number(item.price).toLocaleString("en-US")} ${t("currency")}`
-        : (window.AppLang ? window.AppLang.t("priceOnInquiry") : "-");
+      const sub = (Number(item.price) || 0) * (Number(item.qty) || 1);
+      const priceText = sub > 0 ? `${sub.toLocaleString("en-US")} ${t("currency")}` : "-";
 
       return `
         <div class="note-row">
@@ -586,7 +648,11 @@
             <div class="note-row-name">${escapeHtml(item.name)}</div>
             <div class="note-row-meta">
               <span class="note-row-price">${priceText}</span>
-              <span class="note-row-date">${t("addedOn")} ${formatDateTime(item.date)}</span>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" data-qty-id="${escapeHtml(item.id)}" data-delta="-1">−</button>
+                <span class="qty-val">${item.qty}</span>
+                <button type="button" class="qty-btn" data-qty-id="${escapeHtml(item.id)}" data-delta="1">+</button>
+              </div>
             </div>
           </div>
           <button type="button" class="note-del-btn" data-del-id="${escapeHtml(item.id)}">${t("deleteItem")}</button>
@@ -594,10 +660,16 @@
       `;
     }).join("");
 
+    budgetBox.classList.remove("hidden");
+    document.getElementById("notes-budget-label").textContent = t("budgetLabel");
+    document.getElementById("notes-budget-input").placeholder = t("budgetPlaceholder");
+    updateBudgetUI(total);
+
     totalEl.classList.remove("hidden");
     totalEl.innerHTML = `<span>${t("totalLabel")}</span><strong>${total.toLocaleString("en-US")} ${t("currency")}</strong>`;
 
     actionsEl.classList.remove("hidden");
+    document.getElementById("notes-wa-btn").textContent = `💬 ${t("sendWhatsapp")}`;
     document.getElementById("notes-copy-btn").textContent = t("copyList");
     document.getElementById("notes-pdf-btn").textContent = t("exportPdf");
     document.getElementById("notes-clear-btn").textContent = t("clearAll");
@@ -627,7 +699,7 @@
       notesBtn.id = "open-notes-btn";
       notesBtn.type = "button";
       notesBtn.className = "header-tool-btn";
-      notesBtn.innerHTML = `📝 <span id="notes-btn-label">${t("notesBtn")}</span> <span id="notes-count-badge" class="notes-badge hidden">0</span>`;
+      notesBtn.innerHTML = `🛒 <span id="notes-btn-label">${t("notesBtn")}</span> <span id="notes-count-badge" class="notes-badge hidden">0</span>`;
 
       const helpBtn = document.createElement("button");
       helpBtn.id = "open-help-btn";
@@ -652,6 +724,7 @@
     }
 
     if (!document.getElementById("notes-modal")) {
+      const savedBudget = localStorage.getItem(BUDGET_KEY) || "";
       const modalsHtml = `
         <div id="notes-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
           <div class="modal-box">
@@ -660,8 +733,19 @@
               <button type="button" class="modal-close-btn" data-close-modal="notes-modal">✕</button>
             </div>
             <div id="notes-list-container" class="modal-body"></div>
+
+            <div id="notes-budget-box" class="budget-box hidden">
+              <label id="notes-budget-label" for="notes-budget-input"></label>
+              <input type="number" id="notes-budget-input" min="0" step="1000" value="${escapeHtml(savedBudget)}">
+              <div id="notes-budget-bar-wrap" class="budget-bar-wrap hidden">
+                <div id="notes-budget-fill" class="budget-bar-fill"></div>
+              </div>
+              <div id="notes-budget-status" class="budget-status"></div>
+            </div>
+
             <div id="notes-total-bar" class="notes-total-bar hidden"></div>
-            <div id="notes-modal-actions" class="modal-footer modal-footer-3 hidden">
+            <div id="notes-modal-actions" class="modal-footer modal-footer-cart hidden">
+              <button type="button" id="notes-wa-btn" class="btn btn-wa-order"></button>
               <button type="button" id="notes-copy-btn" class="btn btn-primary"></button>
               <button type="button" id="notes-pdf-btn" class="btn btn-pdf"></button>
               <button type="button" id="notes-clear-btn" class="btn btn-danger-soft"></button>
@@ -727,13 +811,25 @@
 
     document.getElementById("notes-list-container").addEventListener("click", (e) => {
       const delBtn = e.target.closest("[data-del-id]");
-      if (delBtn) removeNote(delBtn.getAttribute("data-del-id"));
+      if (delBtn) return removeNote(delBtn.getAttribute("data-del-id"));
+
+      const qtyBtn = e.target.closest("[data-qty-id]");
+      if (qtyBtn) {
+        changeQty(qtyBtn.getAttribute("data-qty-id"), Number(qtyBtn.getAttribute("data-delta")));
+      }
     });
+
+    document.getElementById("notes-budget-input").addEventListener("input", (e) => {
+      localStorage.setItem(BUDGET_KEY, e.target.value);
+      updateBudgetUI(calculateTotal(getNotes()));
+    });
+
+    document.getElementById("notes-wa-btn").addEventListener("click", sendOrderToWhatsApp);
 
     document.getElementById("notes-copy-btn").addEventListener("click", async () => {
       const notes = getNotes();
       if (!notes.length) return;
-      const text = buildCopyText(notes);
+      const text = buildOrderText(notes);
       await copyToClipboard(text);
       openCopiedPreviewModal(text);
     });
@@ -741,12 +837,10 @@
     document.getElementById("copied-again-btn").addEventListener("click", async () => {
       if (!lastCopiedText) return;
       await copyToClipboard(lastCopiedText);
-      const badge = document.getElementById("copied-status-badge");
-      badge.textContent = t("copiedBadge");
+      document.getElementById("copied-status-badge").textContent = t("copiedBadge");
     });
 
     document.getElementById("notes-pdf-btn").addEventListener("click", exportNotesToPdf);
-
     document.getElementById("notes-clear-btn").addEventListener("click", openConfirmClearModal);
 
     document.getElementById("confirm-clear-yes").addEventListener("click", () => {

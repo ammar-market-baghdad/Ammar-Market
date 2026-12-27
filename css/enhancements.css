@@ -1,0 +1,331 @@
+/* =========================================
+   AMMAR MARKET - Enhancements & Dark Mode Styles
+   ========================================= */
+
+/* 1. Dark Mode Variables & Overrides */
+[data-theme="dark"] body {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] header,
+[data-theme="dark"] .site-header,
+[data-theme="dark"] .product-card,
+[data-theme="dark"] .modal-box,
+[data-theme="dark"] .deal-card,
+[data-theme="dark"] .filters-bar,
+[data-theme="dark"] .search-box {
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+[data-theme="dark"] input,
+[data-theme="dark"] select {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+[data-theme="dark"] .product-name,
+[data-theme="dark"] h1, [data-theme="dark"] h2, [data-theme="dark"] h3 {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] .header-tool-btn,
+[data-theme="dark"] .recent-chip {
+  background-color: #334155 !important;
+  color: #f8fafc !important;
+  border-color: #475569 !important;
+}
+
+[data-theme="dark"] .note-row {
+  border-color: #334155 !important;
+}
+
+/* 2. Today's Deals Strip */
+.deals-section {
+  margin: 22px auto;
+}
+
+.deals-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.deals-header h2 {
+  font-size: 1.2rem;
+  color: #dc2626;
+}
+
+.deals-badge {
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.deals-strip {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  scroll-snap-type: x mandatory;
+}
+
+.deal-card {
+  min-width: 230px;
+  max-width: 250px;
+  background: #ffffff;
+  border: 2px solid #fecaca;
+  border-radius: 14px;
+  padding: 14px;
+  position: relative;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.08);
+}
+
+.deal-discount-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.deal-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+  padding-top: 10px;
+}
+
+.deal-prices {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.deal-old-price {
+  text-decoration: line-through;
+  color: #94a3b8;
+  font-size: 0.88rem;
+}
+
+.deal-new-price {
+  color: #dc2626;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+/* 3. Voice & Barcode Buttons inside Search */
+.enhanced-search-parent {
+  position: relative;
+}
+
+.search-tools-bar {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 5;
+}
+
+html[dir="ltr"] .search-tools-bar {
+  left: auto;
+  right: 10px;
+}
+
+.search-icon-btn {
+  background: #e0f2fe;
+  border: none;
+  border-radius: 8px;
+  width: 34px;
+  height: 34px;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-icon-btn.listening {
+  background: #dc2626;
+  color: #ffffff;
+  animation: pulseMic 1s infinite;
+}
+
+@keyframes pulseMic {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+/* 4. Recent Searches Chips */
+.recent-searches-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.recent-label {
+  font-size: 0.82rem;
+  color: #64748b;
+  font-weight: 700;
+}
+
+.recent-chip {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: #334155;
+}
+
+/* 5. Cart Quantities, Budget Calculator & WhatsApp Order */
+.qty-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .qty-controls {
+  background: #334155;
+}
+
+.qty-btn {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.qty-val {
+  font-weight: 800;
+  min-width: 18px;
+  text-align: center;
+}
+
+.budget-box {
+  padding: 12px 16px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}
+
+[data-theme="dark"] .budget-box {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+.budget-box label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.budget-box input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+.budget-bar-wrap {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.budget-bar-fill {
+  height: 100%;
+  background: #16a34a;
+  transition: width 0.25s ease;
+}
+
+.budget-bar-fill.over {
+  background: #dc2626;
+}
+
+.budget-status {
+  margin-top: 6px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.budget-status.ok { color: #16a34a; }
+.budget-status.over { color: #dc2626; }
+
+.modal-footer-cart {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-wa-order {
+  grid-column: 1 / -1;
+  background: #25d366 !important;
+  color: #ffffff !important;
+  font-weight: 800;
+}
+
+/* 6. Request Missing Product Box */
+.request-product-box {
+  margin: 20px auto;
+  padding: 20px;
+  text-align: center;
+  background: #f0fdf4;
+  border: 2px dashed #22c55e;
+  border-radius: 14px;
+  max-width: 520px;
+}
+
+[data-theme="dark"] .request-product-box {
+  background: #14532d33;
+}
+
+.btn-request-wa {
+  display: inline-block;
+  margin-top: 10px;
+  background: #25d366;
+  color: #ffffff;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+.barcode-status {
+  text-align: center;
+  margin-top: 10px;
+  font-weight: 700;
+  color: #0284c7;
+}
