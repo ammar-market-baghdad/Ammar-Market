@@ -255,12 +255,11 @@
     }
   }
 
-  function enhanceSearchBar() {
+    function enhanceSearchBar() {
     const searchInput = document.querySelector('input[type="search"], #search-input, #hero-search-input');
     if (!searchInput || document.getElementById("search-tools-bar")) return;
 
     const parent = searchInput.parentElement;
-    parent.classList.add("enhanced-search-parent");
 
     const tools = document.createElement("div");
     tools.id = "search-tools-bar";
@@ -269,7 +268,16 @@
       <button type="button" id="voice-search-btn" class="search-icon-btn" title="بحث صوتي">🎤</button>
       <button type="button" id="barcode-scan-btn" class="search-icon-btn" title="مسح الباركود">📷</button>
     `;
-    parent.appendChild(tools);
+
+    // إذا كان هناك زر "بحث" داخل نفس الشريط، نضع الأيقونات بجانبه بشكل مرتب بدون تداخل
+    const submitBtn = parent.querySelector('button[type="submit"], .search-btn, button');
+    if (submitBtn && submitBtn !== tools) {
+      tools.classList.add("inline-tools");
+      parent.insertBefore(tools, submitBtn);
+    } else {
+      parent.classList.add("enhanced-search-parent");
+      parent.appendChild(tools);
+    }
 
     const recentWrap = document.createElement("div");
     recentWrap.id = "recent-searches-wrap";
@@ -302,6 +310,7 @@
 
     renderRecentChips();
   }
+
 
   // =========================================
   // 5. Request Missing Product via WhatsApp (اطلب توفير منتج)

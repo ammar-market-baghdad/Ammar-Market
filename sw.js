@@ -2,7 +2,7 @@
    AMMAR MARKET - Service Worker (Network-First for Live Prices)
    ========================================= */
 
-const CACHE_NAME = "ammar-market-v5";
+const CACHE_NAME = "ammar-market-v7";
 
 const CORE_ASSETS = [
   "./",
